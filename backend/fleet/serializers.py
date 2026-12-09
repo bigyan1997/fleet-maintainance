@@ -121,7 +121,7 @@ class IncidentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Incident
         fields = [
-            "id", "vehicle", "vehicleLabel", "vehicleSub", "incident_type", "date", "time", "driver", "driverName", "at_fault",
+            "id", "vehicle", "vehicleLabel", "vehicleSub", "incident_type", "date", "time", "driver", "driverName", "weather", "at_fault",
             "other_party_name", "other_party_rego", "other_party_phone",
             "severity", "location", "description", "cost", "status", "notes",
             "updates", "new_update", "resolution", "resolved_date", "fixed_by_service", "fixedByLabel", "fileCount",

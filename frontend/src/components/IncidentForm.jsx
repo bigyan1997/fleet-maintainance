@@ -14,20 +14,21 @@ import { Documents } from './Documents'
 const TYPES = ['Accident', 'Breakdown', 'Damage', 'Other']
 const SEVERITIES = ['Minor', 'Moderate', 'Major']
 const STATUSES = ['Open', 'In progress', 'Resolved']
+const WEATHER = ['Clear / sunny', 'Cloudy', 'Light rain', 'Heavy rain / storm', 'Fog', 'Strong wind', 'Other']
 
 // Sydney's date, not UTC (UTC is still yesterday before ~10-11 am here).
 const today = todayIso
 
 function blankForm() {
   return {
-    vehicle: '', incident_type: TYPES[0], date: today(), time: '', driver: '', at_fault: '', other_party_name: '', other_party_rego: '', other_party_phone: '', severity: SEVERITIES[0], location: '', status: STATUSES[0],
+    vehicle: '', incident_type: TYPES[0], date: today(), time: '', driver: '', weather: '', at_fault: '', other_party_name: '', other_party_rego: '', other_party_phone: '', severity: SEVERITIES[0], location: '', status: STATUSES[0],
     cost: '', description: '', new_update: '', resolution: '', resolved_date: '', fixed_by_service: '',
   }
 }
 
 function fromIncident(x) {
   return {
-    vehicle: x.vehicle, incident_type: x.incident_type, date: x.date, time: (x.time || '').slice(0, 5), driver: x.driver ?? '', at_fault: x.at_fault || '',
+    vehicle: x.vehicle, incident_type: x.incident_type, date: x.date, time: (x.time || '').slice(0, 5), driver: x.driver ?? '', weather: x.weather || '', at_fault: x.at_fault || '',
     other_party_name: x.other_party_name || '', other_party_rego: x.other_party_rego || '', other_party_phone: x.other_party_phone || '', severity: x.severity,
     location: x.location || '', status: x.status, cost: x.cost ?? '', description: x.description || '',
     new_update: '', resolution: x.resolution || '', resolved_date: x.resolved_date || '', fixed_by_service: x.fixed_by_service ?? '',
@@ -138,14 +139,22 @@ export function IncidentForm({ incident, onDone, onSaved, onError }) {
             <option>Not sure</option>
           </select>
         </Field>
-        <Field label="Other party's name (if another car or person was involved)">
-          <TextInput value={form.other_party_name} onChange={set('other_party_name')} placeholder="e.g. John Smith" />
+        <Field label="Weather">
+          <select value={form.weather} onChange={(e) => set('weather')(e.target.value)} className="w-full rounded-md border border-line bg-white px-2.5 py-2 text-sm">
+            <option value="">Not entered</option>
+            {WEATHER.map((w) => <option key={w}>{w}</option>)}
+          </select>
         </Field>
       </FormRow>
       <FormRow>
+        <Field label="Other party's name (if another car or person was involved)">
+          <TextInput value={form.other_party_name} onChange={set('other_party_name')} placeholder="e.g. John Smith" />
+        </Field>
         <Field label="Other party's rego">
           <TextInput value={form.other_party_rego} onChange={set('other_party_rego')} placeholder="e.g. ABC12D" />
         </Field>
+      </FormRow>
+      <FormRow>
         <Field label="Other party's phone">
           <TextInput value={form.other_party_phone} onChange={set('other_party_phone')} placeholder="e.g. 0412 345 678" />
         </Field>

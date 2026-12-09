@@ -139,7 +139,7 @@ export function IncidentsView({ onEdit, onAdd }) {
           subtitle={detail.vehicleSub}
           vehicleId={detail.vehicle}
           rows={[
-            ['Type', detail.incident_type], ['Date', fmtDayDate(detail.date) + (detail.time ? ` · ${fmtTime(detail.time)}` : '')], ['Driver', detail.driverName || 'not entered'], ['Driver at fault?', detail.at_fault || 'not answered'],
+            ['Type', detail.incident_type], ['Date', fmtDayDate(detail.date) + (detail.time ? ` · ${fmtTime(detail.time)}` : '')], ['Driver', detail.driverName || 'not entered'], ['Weather', detail.weather || 'not entered'], ['Driver at fault?', detail.at_fault || 'not answered'],
             ...(detail.other_party_name || detail.other_party_rego || detail.other_party_phone
               ? [['Other party', [detail.other_party_name, detail.other_party_rego && `rego ${detail.other_party_rego}`, detail.other_party_phone].filter(Boolean).join(' · ')]]
               : []), ['Severity', detail.severity],

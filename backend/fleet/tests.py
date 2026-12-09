@@ -1427,10 +1427,11 @@ class IncidentDriverTimeTests(TestCase):
         first = res.data["id"]
         base = {"vehicle": van.pk, "incident_type": "Damage", "date": "2026-12-09", "severity": "Minor", "status": "Open", "driver": driver.pk}
         res = client.put(f"/api/incidents/{first}/", {
-            **base, "at_fault": "No", "other_party_name": "J Smith", "other_party_rego": "XYZ99A", "other_party_phone": "0400 000 000",
+            **base, "weather": "Light rain", "at_fault": "No", "other_party_name": "J Smith", "other_party_rego": "XYZ99A", "other_party_phone": "0400 000 000",
         }, format="json")
         self.assertEqual(res.status_code, 200, res.data)
-        self.assertEqual(res.data["at_fault"], "No")
+        self.assertEqual((res.data["at_fault"], res.data["weather"]), ("No", "Light rain"))
+        self.assertEqual(client.put(f"/api/incidents/{first}/", {**base, "weather": "Snow"}, format="json").status_code, 400)
         self.assertEqual(client.put(f"/api/incidents/{first}/", {**base, "at_fault": "Maybe"}, format="json").status_code, 400)
         self.assertEqual([r["id"] for r in client.get(f"/api/incidents/?driver={driver.pk}").data["results"]], [first])
         self.assertEqual([r["id"] for r in client.get("/api/incidents/?search=XYZ99").data["results"]], [first])

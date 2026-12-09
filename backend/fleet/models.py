@@ -257,6 +257,9 @@ class ServiceRecord(models.Model):
         indexes = [models.Index(fields=["vehicle", "date"])]
 
 
+WEATHER_CHOICES = [("Clear / sunny", "Clear / sunny"), ("Cloudy", "Cloudy"), ("Light rain", "Light rain"), ("Heavy rain / storm", "Heavy rain / storm"), ("Fog", "Fog"), ("Strong wind", "Strong wind"), ("Other", "Other")]
+
+
 class Incident(models.Model):
     vehicle = models.ForeignKey(Vehicle, on_delete=models.PROTECT, related_name="incidents")
     incident_type = models.CharField(max_length=16, choices=INCIDENT_TYPE_CHOICES)
@@ -264,6 +267,8 @@ class Incident(models.Model):
     # Sydney time it happened, and who was driving (both optional).
     time = models.TimeField(null=True, blank=True)
     driver = models.ForeignKey(Driver, on_delete=models.SET_NULL, null=True, blank=True, related_name="incidents")
+    # Weather at the time (optional).
+    weather = models.CharField(max_length=20, blank=True, default="", choices=WEATHER_CHOICES)
     # Was our driver at fault? "" = not answered.
     at_fault = models.CharField(max_length=10, blank=True, default="", choices=[("Yes", "Yes"), ("No", "No"), ("Not sure", "Not sure")])
     # The other car or person involved, if any (needed after an accident).
