@@ -116,11 +116,13 @@ class IncidentSerializer(serializers.ModelSerializer):
     new_update = serializers.CharField(write_only=True, required=False, allow_blank=True)
     fixedByLabel = serializers.SerializerMethodField()
     fileCount = serializers.SerializerMethodField()
+    driverName = serializers.CharField(source="driver.name", read_only=True, default="")
 
     class Meta:
         model = Incident
         fields = [
-            "id", "vehicle", "vehicleLabel", "vehicleSub", "incident_type", "date",
+            "id", "vehicle", "vehicleLabel", "vehicleSub", "incident_type", "date", "time", "driver", "driverName", "at_fault",
+            "other_party_name", "other_party_rego", "other_party_phone",
             "severity", "location", "description", "cost", "status", "notes",
             "updates", "new_update", "resolution", "resolved_date", "fixed_by_service", "fixedByLabel", "fileCount",
         ]

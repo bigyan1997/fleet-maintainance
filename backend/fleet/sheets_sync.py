@@ -77,17 +77,19 @@ def _incident_rows():
     from .models import Incident
 
     header = [
-        "ID", "Vehicle ID", "Vehicle", "Rego", "Type", "Date", "Severity", "Location",
+        "ID", "Vehicle ID", "Vehicle", "Rego", "Type", "Date", "Time", "Driver", "Driver at fault?", "Other party", "Other party rego", "Other party phone", "Severity", "Location",
         "Description", "Cost", "Status", "Updates", "Resolution", "Resolved date",
     ]
     rows = [
         [
             i.pk, i.vehicle_id, str(i.vehicle), i.vehicle.rego, i.incident_type, _date(i.date),
+            i.time.strftime("%H:%M") if i.time else "", i.driver.name if i.driver else "",
+            i.at_fault, i.other_party_name, i.other_party_rego, i.other_party_phone,
             i.severity, i.location, i.description, _num(i.cost), i.status,
             "\n".join(str(u) for u in i.updates.all()),
             i.resolution, _date(i.resolved_date),
         ]
-        for i in Incident.objects.select_related("vehicle").prefetch_related("updates__author").order_by("date", "pk")
+        for i in Incident.objects.select_related("vehicle", "driver").prefetch_related("updates__author").order_by("date", "pk")
     ]
     return header, rows
 

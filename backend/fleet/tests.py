@@ -1408,3 +1408,34 @@ class HomeNoteTests(TestCase):
         self.assertEqual(client.patch(f"/api/home-notes/{res.data['id']}/", {"text": " "}, format="json").status_code, 400)
         self.assertEqual(client.delete(f"/api/home-notes/{res.data['id']}/").status_code, 204)
         self.assertEqual(client.get("/api/home-notes/").data, [])
+
+
+class IncidentDriverTimeTests(TestCase):
+    def test_incident_saves_who_was_driving_and_the_time(self):
+        from .models import Driver
+
+        van = Vehicle.objects.create(make="Van 5", model="HiAce", rego="AB12CD", odometer=50000)
+        driver = Driver.objects.create(name="Sam")
+        client = APIClient()
+        client.force_authenticate(get_user_model().objects.create_user("office", password="x"))
+        res = client.post("/api/incidents/", {
+            "vehicle": van.pk, "incident_type": "Damage", "date": "2026-12-09", "time": "14:30",
+            "driver": driver.pk, "severity": "Minor", "description": "Scraped mirror", "status": "Open",
+        }, format="json")
+        self.assertEqual(res.status_code, 201, res.data)
+        self.assertEqual((res.data["time"], res.data["driverName"]), ("14:30:00", "Sam"))
+        first = res.data["id"]
+        base = {"vehicle": van.pk, "incident_type": "Damage", "date": "2026-12-09", "severity": "Minor", "status": "Open", "driver": driver.pk}
+        res = client.put(f"/api/incidents/{first}/", {
+            **base, "at_fault": "No", "other_party_name": "J Smith", "other_party_rego": "XYZ99A", "other_party_phone": "0400 000 000",
+        }, format="json")
+        self.assertEqual(res.status_code, 200, res.data)
+        self.assertEqual(res.data["at_fault"], "No")
+        self.assertEqual(client.put(f"/api/incidents/{first}/", {**base, "at_fault": "Maybe"}, format="json").status_code, 400)
+        self.assertEqual([r["id"] for r in client.get(f"/api/incidents/?driver={driver.pk}").data["results"]], [first])
+        self.assertEqual([r["id"] for r in client.get("/api/incidents/?search=XYZ99").data["results"]], [first])
+        res = client.post("/api/incidents/", {
+            "vehicle": van.pk, "incident_type": "Other", "date": "2026-12-09", "severity": "Minor", "status": "Open",
+        }, format="json")
+        self.assertEqual(res.status_code, 201, res.data)
+        self.assertEqual((res.data["time"], res.data["driver"], res.data["driverName"]), (None, None, ""))

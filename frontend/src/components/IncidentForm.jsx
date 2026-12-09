@@ -3,6 +3,7 @@ import { todayIso } from '../lib/formatDate'
 import { useState } from 'react'
 import { fetchVehicles } from '../api/vehicles'
 import { fetchServices } from '../api/services'
+import { fetchDrivers } from '../api/extra'
 import { fmtDate } from '../lib/formatDate'
 import { createIncident, updateIncident } from '../api/incidents'
 import { ISSUE_PHOTO, IssuePhotos, uploadPending } from './IssuePhotos'
@@ -19,14 +20,15 @@ const today = todayIso
 
 function blankForm() {
   return {
-    vehicle: '', incident_type: TYPES[0], date: today(), severity: SEVERITIES[0], location: '', status: STATUSES[0],
+    vehicle: '', incident_type: TYPES[0], date: today(), time: '', driver: '', at_fault: '', other_party_name: '', other_party_rego: '', other_party_phone: '', severity: SEVERITIES[0], location: '', status: STATUSES[0],
     cost: '', description: '', new_update: '', resolution: '', resolved_date: '', fixed_by_service: '',
   }
 }
 
 function fromIncident(x) {
   return {
-    vehicle: x.vehicle, incident_type: x.incident_type, date: x.date, severity: x.severity,
+    vehicle: x.vehicle, incident_type: x.incident_type, date: x.date, time: (x.time || '').slice(0, 5), driver: x.driver ?? '', at_fault: x.at_fault || '',
+    other_party_name: x.other_party_name || '', other_party_rego: x.other_party_rego || '', other_party_phone: x.other_party_phone || '', severity: x.severity,
     location: x.location || '', status: x.status, cost: x.cost ?? '', description: x.description || '',
     new_update: '', resolution: x.resolution || '', resolved_date: x.resolved_date || '', fixed_by_service: x.fixed_by_service ?? '',
   }
@@ -37,7 +39,14 @@ export function IncidentForm({ incident, onDone, onSaved, onError }) {
   const [form, setForm] = useState(() => (isEdit ? fromIncident(incident) : { ...blankForm(), ...(incident ?? {}) }))
   const queryClient = useQueryClient()
   const vehiclesQuery = useQuery({ queryKey: ['vehicles', ''], queryFn: () => fetchVehicles('') })
+  const driversQuery = useQuery({ queryKey: ['drivers'], queryFn: fetchDrivers })
   const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }))
+  // Picking the van fills in its usual driver (if none is picked yet); it can be changed.
+  const setVehicle = (id) =>
+    setForm((f) => {
+      const van = (vehiclesQuery.data ?? []).find((v) => v.id === id)
+      return { ...f, vehicle: id, driver: f.driver || van?.driver || '' }
+    })
   // The van's service jobs, so a repair done as a service can be linked: its price is the one that counts.
   const jobsQuery = useQuery({
     queryKey: ['services', 'for-incident', form.vehicle],
@@ -51,7 +60,7 @@ export function IncidentForm({ incident, onDone, onSaved, onError }) {
 
   const mutation = useMutation({
     mutationFn: async () => {
-      const payload = { ...form, cost: form.cost || null, resolved_date: form.resolved_date || null, fixed_by_service: form.fixed_by_service || null }
+      const payload = { ...form, time: form.time || null, driver: form.driver || null, cost: form.cost || null, resolved_date: form.resolved_date || null, fixed_by_service: form.fixed_by_service || null }
       if (isEdit) return updateIncident(incident.id, payload)
       const saved = await createIncident(payload)
       const photos = await uploadPending(pendingPhotos, { kind: ISSUE_PHOTO, vehicle: saved.vehicle, incident: saved.id })
@@ -68,7 +77,7 @@ export function IncidentForm({ incident, onDone, onSaved, onError }) {
     },
     onError: (err) => {
       const data = err?.response?.data
-      onError(data?.detail ?? data?.resolution?.[0] ?? data?.fixed_by_service?.[0] ?? 'Could not save incident.')
+      onError(data?.detail ?? data?.resolution?.[0] ?? data?.fixed_by_service?.[0] ?? data?.time?.[0] ?? data?.driver?.[0] ?? 'Could not save incident.')
     },
   })
 
@@ -82,7 +91,7 @@ export function IncidentForm({ incident, onDone, onSaved, onError }) {
       <h2 className="mb-4 text-[15px] font-semibold text-ink">{isEdit ? 'Edit incident' : 'Log an incident'}</h2>
       <FormRow>
         <Field label="Vehicle">
-          <select value={form.vehicle} onChange={(e) => set('vehicle')(e.target.value ? Number(e.target.value) : '')} className="w-full rounded-md border border-line bg-white px-2.5 py-2 text-sm">
+          <select value={form.vehicle} onChange={(e) => setVehicle(e.target.value ? Number(e.target.value) : '')} className="w-full rounded-md border border-line bg-white px-2.5 py-2 text-sm">
             <option value="">Select vehicle…</option>
             {vehicleOptions.map((v) => <option key={v.id} value={v.id}>{v.label} ({v.rego})</option>)}
           </select>
@@ -95,6 +104,19 @@ export function IncidentForm({ incident, onDone, onSaved, onError }) {
         <Field label="Date">
           <DateInput value={form.date} onChange={set('date')} />
         </Field>
+        <Field label="Time (optional)">
+          <input type="time" value={form.time} onChange={(e) => set('time')(e.target.value)} className="w-full rounded-md border border-line bg-white px-2.5 py-2 text-sm" />
+        </Field>
+      </FormRow>
+      <FormRow>
+        <Field label="Driver (who was driving)">
+          <select value={form.driver} onChange={(e) => set('driver')(e.target.value ? Number(e.target.value) : '')} className="w-full rounded-md border border-line bg-white px-2.5 py-2 text-sm">
+            <option value="">Not known / no driver</option>
+            {(driversQuery.data ?? [])
+              .filter((d) => d.active || d.id === form.driver)
+              .map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+          </select>
+        </Field>
         <Field label="Severity">
           <SelectInput value={form.severity} onChange={set('severity')} options={SEVERITIES} />
         </Field>
@@ -105,6 +127,27 @@ export function IncidentForm({ incident, onDone, onSaved, onError }) {
         </Field>
         <Field label="Status">
           <SelectInput value={form.status} onChange={setStatus} options={STATUSES} />
+        </Field>
+      </FormRow>
+      <FormRow>
+        <Field label="Was our driver at fault?">
+          <select value={form.at_fault} onChange={(e) => set('at_fault')(e.target.value)} className="w-full rounded-md border border-line bg-white px-2.5 py-2 text-sm">
+            <option value="">Not answered</option>
+            <option>Yes</option>
+            <option>No</option>
+            <option>Not sure</option>
+          </select>
+        </Field>
+        <Field label="Other party's name (if another car or person was involved)">
+          <TextInput value={form.other_party_name} onChange={set('other_party_name')} placeholder="e.g. John Smith" />
+        </Field>
+      </FormRow>
+      <FormRow>
+        <Field label="Other party's rego">
+          <TextInput value={form.other_party_rego} onChange={set('other_party_rego')} placeholder="e.g. ABC12D" />
+        </Field>
+        <Field label="Other party's phone">
+          <TextInput value={form.other_party_phone} onChange={set('other_party_phone')} placeholder="e.g. 0412 345 678" />
         </Field>
       </FormRow>
       <FormRow>

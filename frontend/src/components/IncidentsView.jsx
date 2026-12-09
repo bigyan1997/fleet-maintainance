@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { fetchDrivers } from '../api/extra'
 import { fetchVehicles } from '../api/vehicles'
 import { deleteIncident, fetchIncidents } from '../api/incidents'
 import { ConfirmDialog } from './ConfirmDialog'
@@ -7,6 +8,13 @@ import { DetailModal } from './DetailModal'
 import { IssuePhotoStrip } from './IssuePhotos'
 import { IncidentLog } from './IncidentLog'
 import { fmtDate, fmtDayDate } from '../lib/formatDate'
+
+// "14:30:00" -> "2:30 pm" (blank if no time was entered).
+const fmtTime = (t) => {
+  if (!t) return ''
+  const [h, m] = t.split(':').map(Number)
+  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`
+}
 
 const TYPES = ['Accident', 'Breakdown', 'Damage', 'Other']
 const STATUSES = ['Open', 'In progress', 'Resolved']
@@ -16,13 +24,15 @@ export function IncidentsView({ onEdit, onAdd }) {
   const [vehicle, setVehicle] = useState('')
   const [type, setType] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
+  const [driver, setDriver] = useState('')
   const [search, setSearch] = useState('')
   const [detail, setDetail] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
   const queryClient = useQueryClient()
 
   const vehiclesQuery = useQuery({ queryKey: ['vehicles', ''], queryFn: () => fetchVehicles('') })
-  const filters = { vehicle: vehicle || undefined, incident_type: type || undefined, status: statusFilter || undefined, search: search || undefined, page_size: 1000 }
+  const driversQuery = useQuery({ queryKey: ['drivers'], queryFn: fetchDrivers })
+  const filters = { vehicle: vehicle || undefined, incident_type: type || undefined, status: statusFilter || undefined, driver: driver || undefined, search: search || undefined, page_size: 1000 }
   const incidentsQuery = useQuery({ queryKey: ['incidents', filters], queryFn: () => fetchIncidents(filters) })
 
   const deleteMutation = useMutation({
@@ -34,10 +44,10 @@ export function IncidentsView({ onEdit, onAdd }) {
     },
   })
 
-  const clearFilters = () => { setVehicle(''); setType(''); setStatusFilter(''); setSearch('') }
+  const clearFilters = () => { setVehicle(''); setType(''); setStatusFilter(''); setDriver(''); setSearch('') }
   const rows = incidentsQuery.data?.results ?? []
   const count = incidentsQuery.data?.count ?? 0
-  const hasFilters = Boolean(vehicle || type || statusFilter || search)
+  const hasFilters = Boolean(vehicle || type || statusFilter || driver || search)
 
   return (
     <div className="overflow-hidden rounded-lg border border-line bg-white">
@@ -67,6 +77,13 @@ export function IncidentsView({ onEdit, onAdd }) {
             {STATUSES.map((s) => <option key={s}>{s}</option>)}
           </select>
         </div>
+        <div className="flex flex-col gap-1">
+          <label className="text-[11px] font-medium tracking-wide text-off uppercase">Driver</label>
+          <select value={driver} onChange={(e) => setDriver(e.target.value)} className="h-[34px] rounded-md border border-line px-2.5 text-[13px]">
+            <option value="">All drivers</option>
+            {(driversQuery.data ?? []).map((d) => <option key={d.id} value={d.id}>{d.name}{d.active ? '' : ' (left)'}</option>)}
+          </select>
+        </div>
         <div className="flex min-w-[180px] flex-1 flex-col gap-1">
           <label className="text-[11px] font-medium tracking-wide text-off uppercase">Search</label>
           <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Van 1, rego, make, description…" className="h-[34px] rounded-md border border-line px-2.5 text-[13px]" />
@@ -81,6 +98,7 @@ export function IncidentsView({ onEdit, onAdd }) {
               <th className="px-3 py-2.5 text-left font-medium">Vehicle</th>
               <th className="px-3 py-2.5 text-left font-medium">Type</th>
               <th className="px-3 py-2.5 text-left font-medium">Date</th>
+              <th className="px-3 py-2.5 text-left font-medium">Driver</th>
               <th className="px-3 py-2.5 text-left font-medium">Severity</th>
               <th className="px-3 py-2.5 text-left font-medium">Status</th>
               <th className="px-3 py-2.5 text-left font-medium">Cost</th>
@@ -90,13 +108,14 @@ export function IncidentsView({ onEdit, onAdd }) {
           </thead>
           <tbody>
             {rows.length === 0 ? (
-              <tr><td colSpan={8} className="px-3 py-10 text-center text-off">{hasFilters ? 'No incidents match the current filters.' : 'No incidents logged.'}</td></tr>
+              <tr><td colSpan={9} className="px-3 py-10 text-center text-off">{hasFilters ? 'No incidents match the current filters.' : 'No incidents logged.'}</td></tr>
             ) : (
               rows.map((x) => (
                 <tr key={x.id} className="cursor-pointer border-b border-[#f0f0f0] hover:bg-[#fafafa]" onClick={() => setDetail(x)}>
                   <td className="max-w-[260px] overflow-hidden px-3 py-2.5 text-ellipsis whitespace-nowrap">{x.vehicleLabel}</td>
                   <td className="px-3 py-2.5">{x.incident_type}</td>
-                  <td className="px-3 py-2.5 whitespace-nowrap">{fmtDayDate(x.date)}</td>
+                  <td className="px-3 py-2.5 whitespace-nowrap">{fmtDayDate(x.date)}{x.time && <span className="text-xs text-off"> · {fmtTime(x.time)}</span>}</td>
+                  <td className="px-3 py-2.5 whitespace-nowrap">{x.driverName || <span className="text-off">—</span>}{x.at_fault === 'Yes' && <span className="ml-1.5 rounded-full bg-due-bg px-1.5 py-0.5 text-[11px] font-medium text-due">at fault</span>}</td>
                   <td className="px-3 py-2.5">{x.severity}</td>
                   <td className="px-3 py-2.5"><span className={'rounded-full px-2 py-0.5 text-[11px] font-medium ' + (STATUS_BADGE[x.status] ?? '')}>{x.status}</span></td>
                   <td className="px-3 py-2.5 whitespace-nowrap">{x.fixed_by_service ? <span className="text-xs text-off" title={`Paid for on the service job: ${x.fixedByLabel}`}>on service job</span> : x.cost ? `$${x.cost}` : '—'}</td>
@@ -120,7 +139,10 @@ export function IncidentsView({ onEdit, onAdd }) {
           subtitle={detail.vehicleSub}
           vehicleId={detail.vehicle}
           rows={[
-            ['Type', detail.incident_type], ['Date', fmtDayDate(detail.date)], ['Severity', detail.severity],
+            ['Type', detail.incident_type], ['Date', fmtDayDate(detail.date) + (detail.time ? ` · ${fmtTime(detail.time)}` : '')], ['Driver', detail.driverName || 'not entered'], ['Driver at fault?', detail.at_fault || 'not answered'],
+            ...(detail.other_party_name || detail.other_party_rego || detail.other_party_phone
+              ? [['Other party', [detail.other_party_name, detail.other_party_rego && `rego ${detail.other_party_rego}`, detail.other_party_phone].filter(Boolean).join(' · ')]]
+              : []), ['Severity', detail.severity],
             ['Status', detail.status], ['Location', detail.location || '—'], ['Cost', detail.cost ? `$${detail.cost}` : '—'],
             ['Description', detail.description || '—'],
             ['Updates', <div key="updates" className="text-left font-normal"><IncidentLog updates={detail.updates} /></div>],

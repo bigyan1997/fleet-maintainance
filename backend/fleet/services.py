@@ -361,8 +361,8 @@ def delete_service(pk):
 # ── Incident CRUD ──────────────────────────────────────────────────────────
 
 
-def list_incidents(vehicle=None, incident_type="", status="", date_from=None, date_to=None, search=""):
-    qs = Incident.objects.select_related("vehicle").prefetch_related("updates__author", "attachments")
+def list_incidents(vehicle=None, incident_type="", status="", date_from=None, date_to=None, search="", driver=None):
+    qs = Incident.objects.select_related("vehicle", "driver").prefetch_related("updates__author", "attachments")
     if vehicle:
         qs = qs.filter(vehicle_id=vehicle)
     if date_from:
@@ -373,12 +373,16 @@ def list_incidents(vehicle=None, incident_type="", status="", date_from=None, da
         qs = qs.filter(incident_type=incident_type)
     if status:
         qs = qs.filter(status=status)
+    if driver:
+        qs = qs.filter(driver_id=driver)
     van_q = van_number_q(search, "vehicle__")
     if van_q is not None:
         qs = qs.filter(van_q)
     elif search:
         qs = qs.filter(
             Q(vehicle__make__icontains=search)
+            | Q(other_party_rego__icontains=search)
+            | Q(other_party_name__icontains=search)
             | Q(vehicle__model__icontains=search)
             | Q(vehicle__rego__icontains=search)
             | Q(description__icontains=search)

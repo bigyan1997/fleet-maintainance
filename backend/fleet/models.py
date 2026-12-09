@@ -255,6 +255,15 @@ class Incident(models.Model):
     vehicle = models.ForeignKey(Vehicle, on_delete=models.PROTECT, related_name="incidents")
     incident_type = models.CharField(max_length=16, choices=INCIDENT_TYPE_CHOICES)
     date = models.DateField()
+    # Sydney time it happened, and who was driving (both optional).
+    time = models.TimeField(null=True, blank=True)
+    driver = models.ForeignKey(Driver, on_delete=models.SET_NULL, null=True, blank=True, related_name="incidents")
+    # Was our driver at fault? "" = not answered.
+    at_fault = models.CharField(max_length=10, blank=True, default="", choices=[("Yes", "Yes"), ("No", "No"), ("Not sure", "Not sure")])
+    # The other car or person involved, if any (needed after an accident).
+    other_party_name = models.CharField(max_length=120, blank=True, default="")
+    other_party_rego = models.CharField(max_length=20, blank=True, default="")
+    other_party_phone = models.CharField(max_length=30, blank=True, default="")
     severity = models.CharField(max_length=16, choices=SEVERITY_CHOICES)
     location = models.CharField(max_length=255, blank=True)
     description = models.TextField(blank=True)

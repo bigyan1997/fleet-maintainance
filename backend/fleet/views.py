@@ -160,6 +160,7 @@ class IncidentViewSet(viewsets.ViewSet):
             lambda r: {
                 "incident_type": r.query_params.get("incident_type", ""),
                 "status": r.query_params.get("status", ""),
+                "driver": r.query_params.get("driver") or None,
             },
         )
         return _paginated(request, rows, IncidentSerializer)
