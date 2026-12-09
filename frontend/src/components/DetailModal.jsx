@@ -3,8 +3,10 @@ import { href } from '../lib/router'
 // subtitle: the van's make, model and plate; vehicleId adds a link to its page.
 export function DetailModal({ title, subtitle, vehicleId, rows, extra, onClose, onEdit }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(0,0,0,.45)] px-5" onClick={onClose}>
-      <div className="w-full max-w-[560px] rounded-xl bg-white p-6" onClick={(e) => e.stopPropagation()}>
+    // Tall details (a long description, photos) scroll inside the dimmed
+    // background instead of running off the screen, so Close/Edit are reachable.
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[rgba(0,0,0,.45)] px-5 py-[5vh]" onClick={onClose}>
+      <div className="my-auto w-full max-w-[560px] rounded-xl bg-white p-6" onClick={(e) => e.stopPropagation()}>
         <div className="mb-3">
           <h3 className="text-lg font-semibold text-ink">{title}</h3>
           {(subtitle || vehicleId) && (
@@ -23,7 +25,8 @@ export function DetailModal({ title, subtitle, vehicleId, rows, extra, onClose, 
           {rows.map(([label, value], i) => (
             <div key={i} className="flex items-start justify-between gap-3 border-b border-[#f0f0f0] py-1.5 last:border-0">
               <span className="text-off">{label}</span>
-              <span className="text-right font-medium">{value ?? '—'}</span>
+              {/* Long text (e.g. a driver's written report) reads left to right, not right-aligned. */}
+              <span className={(typeof value === 'string' && value.length > 80 ? 'text-left font-normal' : 'text-right font-medium') + ' whitespace-pre-wrap'}>{value ?? '—'}</span>
             </div>
           ))}
         </div>
