@@ -67,7 +67,7 @@ export function DriverForm({ driver, onDone, onSaved, onError }) {
           <TextInput value={form.name} onChange={set('name')} placeholder="Full name" autoFocus={!isEdit} />
         </Field>
         <Field label="Known as (short name shown around the app)">
-          <TextInput value={form.known_as} onChange={set('known_as')} placeholder={`e.g. ${form.name.trim().split(/\s+/)[0] || 'Bigyan'}`} />
+          <TextInput value={form.known_as} onChange={set('known_as')} placeholder="First name" />
         </Field>
       </FormRow>
       <FormRow>
