@@ -260,7 +260,7 @@ export function QrStickers() {
   const list = sortVans(vans.data ?? [])
   return (
     <div className="grid gap-4">
-      <Card title="QR stickers for the vans" description="Print this page, cut out each sticker and put it inside the matching van (e.g. on the dash or sun visor). A driver scans it with their phone camera to report a problem or say they washed the van. No login needed, and they only see that one van.">
+      <Card title="QR stickers for the vans" description="Print this page, cut out each sticker and put it inside the matching van (e.g. on the dash or sun visor). A driver scans it with their phone camera to report a problem. No login needed, and they only see that one van.">
         <div className="flex flex-wrap items-end gap-3">
           <label className="grid gap-1 text-xs font-medium text-off">
             Address the phones will open
@@ -283,7 +283,7 @@ export function QrStickers() {
                 <div className="text-[11px] font-semibold tracking-wide text-off uppercase">Achieve Cafe Provisions</div>
                 <div className="text-[17px] leading-tight font-bold">{v.label}</div>
                 <div className="font-mono text-sm">{v.rego}</div>
-                <div className="mt-2 text-[12.5px] leading-snug">Scan to <b>report a problem</b>{v.wash_needed ? <> or <b>log a wash</b></> : ''}.</div>
+                <div className="mt-2 text-[12.5px] leading-snug">Scan to <b>report a problem</b>.</div>
                 <a href={url} target="_blank" rel="noopener noreferrer" className="mt-1 block truncate text-[11px] text-primary hover:underline print:hidden">Open the page</a>
               </div>
             </div>

@@ -1,6 +1,5 @@
 """The page behind each van's QR sticker. Drivers scan it with their phone
-to report a problem (it becomes an Open incident) or confirm the van was
-washed. No login: the secret token in the link is the permission, and the
+to report a problem (it becomes an Open incident). No login: the secret token in the link is the permission, and the
 page shows nothing but that one van."""
 
 from html import escape
@@ -10,8 +9,8 @@ from django.middleware.csrf import get_token
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
-from . import activity, services
-from .models import Incident, IncidentUpdate, ServiceRecord, Vehicle
+from . import activity
+from .models import Incident, IncidentUpdate, Vehicle
 
 PROBLEM_TYPES = ["Breakdown", "Damage", "Accident", "Other"]
 SEVERITIES = [("Minor", "Minor: can still drive it"), ("Moderate", "Moderate: needs looking at soon"), ("Major", "Major: not safe to drive")]
@@ -43,12 +42,6 @@ def _forms(request, vehicle, name="", error=""):
     types = "".join(f"<option>{t}</option>" for t in PROBLEM_TYPES)
     sev = "".join(f'<option value="{v}">{escape(label)}</option>' for v, label in SEVERITIES)
     err = f'<div class="err">{escape(error)}</div>' if error else ""
-    wash = ""
-    if vehicle.wash_needed:
-        wash = f"""<section><h2>Washed the van?</h2><p>Tap once when you've washed it today.</p>
-<form method="post"><input type="hidden" name="csrfmiddlewaretoken" value="{csrf}"><input type="hidden" name="action" value="wash">
-<label>Your name<input name="name" value="{escape(name)}" autocomplete="name"></label>
-<button class="alt" type="submit">Van washed today</button></form></section>"""
     return f"""{err}<section><h2>Report a problem</h2><p>Something wrong with the van? Tell the office here.</p>
 <form method="post" style="display:grid;gap:12px"><input type="hidden" name="csrfmiddlewaretoken" value="{csrf}"><input type="hidden" name="action" value="problem">
 <label>What happened?<select name="type">{types}</select></label>
@@ -56,7 +49,7 @@ def _forms(request, vehicle, name="", error=""):
 <label>Describe it<textarea name="description" required placeholder="e.g. Warning light on, brakes squealing, scratch on rear door"></textarea></label>
 <label>Where are you? (optional)<input name="location"></label>
 <label>Your name<input name="name" value="{escape(name)}" autocomplete="name" required></label>
-<button type="submit">Send to the office</button></form></section>{wash}"""
+<button type="submit">Send to the office</button></form></section>"""
 
 
 @require_http_methods(["GET", "POST"])
@@ -71,14 +64,6 @@ def report_page(request, token):
     name = (request.POST.get("name") or "").strip()[:80]
     who = f"Driver {name} (QR sticker)" if name else "Driver (QR sticker)"
     today = timezone.localdate()
-
-    if request.POST.get("action") == "wash":
-        if not vehicle.wash_needed:
-            return _page(vehicle, _forms(request, vehicle, name, "This van isn't on the wash list."))
-        if not ServiceRecord.objects.filter(vehicle=vehicle, service_type=services.WASH_SERVICE_TYPE, date=today).exists():
-            record = services.create_service({"vehicle": vehicle, "service_type": services.WASH_SERVICE_TYPE, "date": today, "status": "Invoiced"})
-            activity.log(None, "Added", "Wash", activity.describe_service(record), vehicle, who_label=who)
-        return _page(vehicle, '<div class="ok">Thanks! The wash is logged for today.</div>')
 
     description = (request.POST.get("description") or "").strip()[:2000]
     if not description or not name:

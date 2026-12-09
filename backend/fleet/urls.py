@@ -15,7 +15,6 @@ from .views import (
     QuickLinksView,
     ServiceRecordViewSet,
     VehicleViewSet,
-    WashesView,
 )
 
 from .views_extra import (
@@ -67,7 +66,6 @@ urlpatterns = [
     path("fuel-import/", FuelImportView.as_view(), name="fuel-import"),
     path("fuel-statements/", FuelStatementsView.as_view(), name="fuel-statements"),
     path("fuel-statements/<str:day>/pdf/", FuelStatementPdfView.as_view(), name="fuel-statement-pdf"),
-    path("washes/", WashesView.as_view(), name="washes"),
     path("analytics/", AnalyticsView.as_view(), name="analytics"),
     path("links/", QuickLinksView.as_view(), name="links"),
     path("health/", HealthView.as_view(), name="health"),

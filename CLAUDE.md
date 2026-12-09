@@ -1,6 +1,6 @@
 # Fleet Maintenance: notes for Claude Code
 
-Internal tool for Achieve Cafe Provisions: vans, services, incidents, fuel statements, washes, E-Toll statements,
+Internal tool for Achieve Cafe Provisions: vans, services, incidents, fuel statements, E-Toll statements,
 photos and documents. Django + Postgres backend (`backend/`), React + Vite frontend (`frontend/`).
 
 Read **NOTES.md** first (where things stand, decisions, history). **USAGE.md** is the user guide, **README.md** the overview.
@@ -20,7 +20,7 @@ A fuller copy of Claude's memory for this project is in `docs/claude-memory/` (s
 - Never stage `backend/.env`, `backend/secrets/*`, `backend/media/*`, `backend/logs/*`, `samples/*`, `frontend/dist`, `backend/staticfiles`. The repo is public.
 - Never read another app's credential files (NPD Tracker's `secrets/`). Ask the owner to copy a file or set a path.
 - Everything is **Sydney time** and dates are **dd-mm-yyyy**. One shared login, on purpose.
-- Keep the classic blue bar and the tabs Home, Vans, Services, Washes, Fuel, Tolls, Reports. Add features inside existing tabs; the SaaS-style and four-tab redesigns were rejected. A visual refresh inside that layout (slimmer sticky bar, tab icons, van boxes on Home) was accepted on 2026-10-14.
+- Keep the classic blue bar and the tabs Home, Vans, Services, Fuel, Tolls, Reports (the owner had Washes removed on 2026-12-10: "we dont need log wash"; old wash records stay in the database, hidden). Add features inside existing tabs; the SaaS-style and four-tab redesigns were rejected. A visual refresh inside that layout (slimmer sticky bar, tab icons, van boxes on Home) was accepted on 2026-10-14.
 - Insurance is deliberately not tracked ("we dont need insurance"): no warnings, fields or columns for it.
 - Nothing on screen may say "Claude" or mention an AI.
 - Label every figure with what it includes, and show money that is checked against a statement to the cent.

@@ -1,6 +1,6 @@
 # Fleet Maintenance
 
-Vehicle fleet tracker for Achieve Cafe Provisions — vans, services, incidents, washes, fuel card statements, E-Toll statements, drivers, photos and documents. Django + DRF backend, Postgres database, React + Vite + Tailwind frontend (plain JavaScript). Built the same way as this business's other internal tool, NPD Tracker v2 — a from-scratch rewrite of a Google-Sheets-backed single-page app, moving to Postgres as the real source of truth with a one-way Sheets mirror for people who still want to glance at a spreadsheet.
+Vehicle fleet tracker for Achieve Cafe Provisions — vans, services, incidents, fuel card statements, E-Toll statements, drivers, photos and documents. Django + DRF backend, Postgres database, React + Vite + Tailwind frontend (plain JavaScript). Built the same way as this business's other internal tool, NPD Tracker v2 — a from-scratch rewrite of a Google-Sheets-backed single-page app, moving to Postgres as the real source of truth with a one-way Sheets mirror for people who still want to glance at a spreadsheet.
 
 **Using the app?** See **[USAGE.md](USAGE.md)**: what each screen is for and how to do everyday jobs.
 
@@ -90,9 +90,8 @@ Business logic (next-service-due, next-tyre-due, the OK/Due soon/Attention statu
 What each screen does is described in [USAGE.md](USAGE.md). In short:
 
 - **Home**: what needs doing (grouped by urgency), a box per van, work booked or at the mechanic, invoices being waited for, and spending this month.
-- **Vans**: a page per van (history, fuel, documents, details, change history), rego dates, drivers and their licences, tyres, QR stickers drivers scan to report a problem or log a wash.
+- **Vans**: a page per van (history, fuel, documents, details, change history), rego dates, drivers and their licences, tyres, QR stickers drivers scan to report a problem.
 - **Services**: services with a Booked → At mechanic → Waiting for invoice → Done flow, incidents with photos, mechanics.
-- **Washes**: a two-weekly wash list.
 - **Fuel**: monthly fuel card statement import, matching the statement to the cent, with checks worth asking about.
 - **Tolls**: monthly E-Toll PDF import with double charges, weekend and late trips, and big toll days flagged.
 - **Fines** (Services tab): fines and infringement notices with their name-the-driver and pay-by dates, a notice photo and a warning on Home.

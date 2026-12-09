@@ -39,8 +39,6 @@ STATUS_WORDS = {
     "Completed, awaiting invoice": "Waiting for invoice",
     "Invoiced": "Done",
 }
-# Vans are washed every 2 weeks: due at 14 days since the last wash.
-WASH_CYCLE_DAYS = 14
 # Washes are stored as service records of this type, but live on their own
 # Van washes tab — the service views (dashboard, History) leave them out.
 WASH_SERVICE_TYPE = "Van wash"
@@ -122,39 +120,6 @@ def last_washed_by_vehicle():
         .annotate(last=Max("date"))
     )
     return {r["vehicle_id"]: r["last"] for r in rows}
-
-
-def wash_summary():
-    """Every vehicle with its last wash, least recently washed (or never) first."""
-    today = timezone.localdate()
-    last = last_washed_by_vehicle()
-    rows = [
-        {
-            "vehicle": v.pk,
-            "vehicleLabel": str(v),
-            "rego": v.rego,
-            "lastWashed": last.get(v.pk),
-            "daysSince": (today - last[v.pk]).days if v.pk in last else None,
-            "washNeeded": v.wash_needed and not v.off_road,
-            "offRoad": v.off_road,
-        }
-        for v in Vehicle.objects.all()
-    ]
-    # Vans that need washing first — never washed, then longest ago — and
-    # "no need" vans (driver takes them home) at the bottom.
-    rows.sort(key=lambda r: (not r["washNeeded"], r["daysSince"] is not None, -(r["daysSince"] or 0)))
-    return rows
-
-
-def recent_washes():
-    """Washes logged in the last wash cycle, newest first."""
-    today = timezone.localdate()
-    return [
-        {"id": s.pk, "vehicle": s.vehicle_id, "vehicleLabel": str(s.vehicle), "rego": s.vehicle.rego, "date": s.date}
-        for s in ServiceRecord.objects.select_related("vehicle")
-        .filter(service_type=WASH_SERVICE_TYPE, date__lte=today, date__gt=today - timedelta(days=WASH_CYCLE_DAYS))
-        .order_by("-date", "-id")
-    ]
 
 
 def vehicle_status_badge(vehicle):

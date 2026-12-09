@@ -416,9 +416,6 @@ class OffRoadTests(TestCase):
         van.save()
         self.assertEqual([a["title"] for a in services.alerts()], ["Registration expires"])
         self.assertEqual(services.vehicle_status_badge(van), "off_road")
-        wash = [w for w in services.wash_summary() if w["vehicle"] == van.pk][0]
-        self.assertFalse(wash["washNeeded"])
-        self.assertTrue(wash["offRoad"])
 
 
 class TollSheetTabTests(TestCase):

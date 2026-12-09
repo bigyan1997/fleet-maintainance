@@ -136,16 +136,6 @@ export function VehicleForm({ vehicle, onDone, onSaved, onError }) {
         <Field label="Tyre replacement interval (km)">
           <NumberInput value={form.tyre_interval_km} onChange={set('tyre_interval_km')} placeholder="e.g. 40000" />
         </Field>
-        <Field label="Washing">
-          <select
-            value={form.wash_needed ? 'yes' : 'no'}
-            onChange={(e) => set('wash_needed')(e.target.value === 'yes')}
-            className="w-full rounded-md border border-line bg-white px-2.5 py-2 text-sm"
-          >
-            <option value="yes">Needed — track washes</option>
-            <option value="no">No need — driver takes it home</option>
-          </select>
-        </Field>
       </FormRow>
       <FormRow>
         <Field label="On the road?">
@@ -155,7 +145,7 @@ export function VehicleForm({ vehicle, onDone, onSaved, onError }) {
             className="w-full rounded-md border border-line bg-white px-2.5 py-2 text-sm"
           >
             <option value="on">On the road — normal</option>
-            <option value="off">Off the road — parked (no km, service or wash warnings)</option>
+            <option value="off">Off the road — parked (no km or service warnings)</option>
           </select>
         </Field>
         <div />

@@ -15,7 +15,6 @@ import { HistoryView } from './components/HistoryView'
 import { MechanicsView } from './components/MechanicsView'
 import { StockView } from './components/StockView'
 import { FinesView } from './components/FinesView'
-import { WashesView } from './components/WashesView'
 import { IncidentsView } from './components/IncidentsView'
 import { FuelView } from './components/FuelView'
 import { FuelImport } from './components/FuelImport'
@@ -26,7 +25,6 @@ import { VehicleForm } from './components/VehicleForm'
 import { ServiceForm } from './components/ServiceForm'
 import { IncidentForm } from './components/IncidentForm'
 import { FuelForm } from './components/FuelForm'
-import { WashForm } from './components/WashForm'
 import { FinishJobForm } from './components/FinishJobForm'
 import { Icon, Modal } from './components/ui'
 import { ActionsContext } from './lib/actions'
@@ -38,14 +36,13 @@ const TABS = [
   { key: 'home', icon: 'today', label: 'Home' },
   { key: 'vans', icon: 'vans', label: 'Vans' },
   { key: 'services', icon: 'jobs', label: 'Services' },
-  { key: 'washes', icon: 'washes', label: 'Washes' },
   { key: 'fuel', icon: 'fuel', label: 'Fuel' },
   { key: 'tolls', icon: 'tolls', label: 'Tolls' },
   { key: 'reports', icon: 'reports', label: 'Reports' },
 ]
 
 // Old addresses (bookmarks) that moved in the simpler layout.
-const MOVED = { dashboard: ['home'], alerts: ['home'], incidents: ['services', 'incidents'] }
+const MOVED = { dashboard: ['home'], alerts: ['home'], washes: ['home'], incidents: ['services', 'incidents'] }
 
 const SERVICE_TABS = [
   { key: '', label: 'Services' },
@@ -106,7 +103,6 @@ function FormModal({ form, onClose, toast }) {
     fuel: <FuelForm fuel={form.record} {...common} />,
     incident: <IncidentForm incident={form.record} {...common} />,
     vehicle: <VehicleForm vehicle={form.record} {...common} />,
-    wash: <WashForm wash={form.record} {...common} />,
     finish: <FinishJobForm job={form.record} {...common} />,
     driver: <DriverForm driver={form.record} {...common} />,
   }[form.kind]
@@ -213,8 +209,7 @@ function MainApp({ username }) {
         )}
       </div>
     )
-  } else if (tab === 'washes') page = <WashesView onError={(m) => show(m, true)} />
-  else if (tab === 'fuel') page = <FuelView onEdit={(f) => openForm('fuel', f)} onAdd={() => openForm('fuel')} />
+  } else if (tab === 'fuel') page = <FuelView onEdit={(f) => openForm('fuel', f)} onAdd={() => openForm('fuel')} />
   else if (tab === 'tolls') page = <TollsView />
   else if (tab === 'reports') page = <ReportsView sub={path[1]} />
 
@@ -244,8 +239,8 @@ function MainApp({ username }) {
                 ))}
               </nav>
               <div className={'items-center gap-2 py-2 pr-2 ' + (path[0] === 'vans' && /^\d+$/.test(path[1] ?? '') ? 'hidden' : 'flex')}>
-                <button onClick={() => openForm('wash')} className="rounded-md border border-line bg-white px-3.5 py-1.5 text-[13px] font-medium hover:bg-[#f5f5f5]">
-                  Log wash
+                <button onClick={() => openForm('incident')} className="rounded-md border border-line bg-white px-3.5 py-1.5 text-[13px] font-medium hover:bg-[#f5f5f5]">
+                  + Log incident
                 </button>
                 <button onClick={() => openForm('service')} className="rounded-md bg-primary px-3.5 py-1.5 text-[13px] font-medium text-white hover:bg-primary-dark">
                   + Log service

@@ -6,7 +6,7 @@ import { fetchIncidents } from '../api/incidents'
 import { deleteService, fetchServices } from '../api/services'
 import { deleteVehicle, fetchVehicles } from '../api/vehicles'
 import { useActions } from '../lib/actions'
-import { fmtAgo, fmtDate, fmtDayDate } from '../lib/formatDate'
+import { fmtDate, fmtDayDate } from '../lib/formatDate'
 import { statusWord } from '../lib/serviceStatus'
 import { href, navigate } from '../lib/router'
 import { ConfirmDialog } from './ConfirmDialog'
@@ -84,17 +84,13 @@ export function VanPage({ id }) {
 
   const vehicles = useQuery({ queryKey: ['vehicles', ''], queryFn: () => fetchVehicles('') })
   const services = useQuery({ queryKey: ['services', { vehicle: vanId, all: true }], queryFn: () => fetchServices({ vehicle: vanId, page_size: 1000 }) })
-  const washes = useQuery({
-    queryKey: ['services', { vehicle: vanId, washes: true }],
-    queryFn: () => fetchServices({ vehicle: vanId, service_type: 'Van wash', page_size: 1000 }),
-  })
   const fuel = useQuery({ queryKey: ['fuel-logs', { vehicle: vanId, all: true }], queryFn: () => fetchFuelLogs({ vehicle: vanId, page_size: 5000 }) })
   const incidents = useQuery({ queryKey: ['incidents', { vehicle: vanId, all: true }], queryFn: () => fetchIncidents({ vehicle: vanId, page_size: 500 }) })
   const analytics = useQuery({ queryKey: ['analytics', { vehicle: vanId }], queryFn: () => fetchAnalytics({ vehicle: vanId }) })
   const fleet = useQuery({ queryKey: ['analytics', {}], queryFn: () => fetchAnalytics({}) })
 
   const refresh = () => {
-    for (const key of ['services', 'fuel-logs', 'washes', 'vehicles', 'dashboard', 'alerts', 'analytics']) queryClient.invalidateQueries({ queryKey: [key] })
+    for (const key of ['services', 'fuel-logs', 'vehicles', 'dashboard', 'alerts', 'analytics']) queryClient.invalidateQueries({ queryKey: [key] })
   }
   const deleteVan = useMutation({
     mutationFn: () => deleteVehicle(vanId),
@@ -123,7 +119,6 @@ export function VanPage({ id }) {
   }
 
   const serviceRows = services.data?.results ?? []
-  const washRows = washes.data?.results ?? []
   const fuelRows = fuel.data?.results ?? []
   const fills = fuelRows.filter((f) => f.isFuel).sort(byNewest)
   const charges = fuelRows.filter((f) => !f.isFuel).sort(byNewest)
@@ -141,7 +136,6 @@ export function VanPage({ id }) {
       title: s.service_type, sub: [statusWord(s.status), s.mechanicName && `by ${s.mechanicName}`, s.odometer && km(s.odometer), s.issues && `issues: ${s.issues}`].filter(Boolean).join(' · '),
       amount: s.cost ? money(s.cost) : null,
     })),
-    ...washRows.map((w) => ({ key: `w${w.id}`, kind: 'Wash', date: w.date, record: w, title: 'Washed', sub: fmtAgo(w.date) })),
     ...fills.map((f) => ({
       key: `f${f.id}`, kind: 'Fuel', date: f.date, record: f,
       title: `${Number(f.litres).toFixed(2)} L ${f.product && f.product !== 'Diesel' ? f.product.toLowerCase() : 'diesel'}`,
@@ -159,7 +153,6 @@ export function VanPage({ id }) {
     if (e.kind === 'Service') openForm('service', e.record)
     else if (e.kind === 'Fuel') openForm('fuel', e.record)
     else if (e.kind === 'Incident') openForm('incident', e.record)
-    else setRemoveTarget({ kind: 'wash', id: e.record.id, label: `the ${fmtDate(e.record.date)} wash` })
   }
 
   const preset = { vehicle: vanId }
@@ -169,7 +162,7 @@ export function VanPage({ id }) {
     { key: 'documents', label: 'Documents' },
     { key: 'details', label: 'Details' },
   ]
-  const KINDS = { Services: 'Service', Fuel: 'Fuel', Washes: 'Wash', Incidents: 'Incident' }
+  const KINDS = { Services: 'Service', Fuel: 'Fuel', Incidents: 'Incident' }
   const shown = show === 'All' ? entries : entries.filter((e) => e.kind === KINDS[show])
 
   return (
@@ -185,8 +178,7 @@ export function VanPage({ id }) {
         description={[v.subtitle || v.rego || 'No rego', v.fuel_type, v.driverName && `driver ${v.driverName}`].filter(Boolean).join(' · ')}
         actions={
           <>
-            <Button icon="incident" onClick={() => openForm('incident', preset)}>Report incident</Button>
-            <Button onClick={() => openForm('wash', preset)}>Log wash</Button>
+            <Button icon="incident" onClick={() => openForm('incident', preset)}>Log incident</Button>
             <Button variant="primary" icon="plus" onClick={() => openForm('service', preset)}>Log service</Button>
           </>
         }
@@ -249,11 +241,11 @@ export function VanPage({ id }) {
       {tab === 'history' && (
         <Card
           title="History, newest first"
-          description="Services, fuel, washes and incidents for this van. Click a line to open it."
+          description="Services, fuel and incidents for this van. Click a line to open it."
           padded={false}
           actions={
             <div className="flex flex-wrap gap-1">
-              {['All', 'Services', 'Fuel', 'Washes', 'Incidents'].map((k) => (
+              {['All', 'Services', 'Fuel', 'Incidents'].map((k) => (
                 <button
                   key={k}
                   onClick={() => setShow(k)}
@@ -326,7 +318,6 @@ export function VanPage({ id }) {
             <DetailRow label="Tyre interval">{v.tyre_interval_km ? `every ${km(v.tyre_interval_km)}` : 'not set'}</DetailRow>
             <DetailRow label="Next new tyres">{tyre ? `${km(tyre.due_at)} (${serviceText(tyre)})` : v.tyre_interval_km ? 'no tyre change logged yet' : 'tyre interval not set'}</DetailRow>
             <DetailRow label="Rego expiry">{v.rego_expiry ? expiryCell(v.rego_expiry) : 'not entered'}</DetailRow>
-            <DetailRow label="Washing">{v.wash_needed ? `Washed in-house every 2 weeks · last ${v.lastWashed ? `${fmtDate(v.lastWashed)} (${fmtAgo(v.lastWashed)})` : 'never logged'}` : 'Not needed (driver takes it home)'}</DetailRow>
             <DetailRow label="Usual driver">{v.driverName || 'No regular driver (set it with Edit details, or Vans → Drivers)'}</DetailRow>
             <DetailRow label="QR sticker page"><a href={`/report/${v.report_token}/`} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Open the driver page</a> <span className="text-off">· print stickers on Vans → QR stickers</span></DetailRow>
           </div>

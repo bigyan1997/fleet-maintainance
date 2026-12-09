@@ -42,11 +42,6 @@ export function serviceText(svc) {
   return svc.km_left < 0 ? `${Math.abs(svc.km_left).toLocaleString()} km overdue` : `${svc.km_left.toLocaleString()} km left`
 }
 
-export function washText(v) {
-  if (!v.wash_needed) return 'No need'
-  return v.lastWashed ? fmtAgo(v.lastWashed) : 'Never logged'
-}
-
 export function expiryCell(date) {
   if (!date) return <span className="text-off">—</span>
   const days = daysFromToday(date)

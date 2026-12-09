@@ -348,17 +348,6 @@ class DashboardView(APIView):
         )
 
 
-class WashesView(APIView):
-    def get(self, request):
-        return Response(
-            {
-                "cycleDays": services.WASH_CYCLE_DAYS,
-                "vans": services.wash_summary(),
-                "recent": services.recent_washes(),
-            }
-        )
-
-
 class AlertsView(APIView):
     def get(self, request):
         return Response(services.alerts())

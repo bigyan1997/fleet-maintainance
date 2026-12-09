@@ -18,9 +18,9 @@ Every page has its own address, so you can bookmark a page or send a link to it,
 ## The screen at a glance
 
 - **Blue bar:** **Google Sheet** (a read-only copy of everything), **Google Drive** (opens the **Fleet Maintenance Photos** folder: photos, documents, toll PDFs, licence photos and backups; you need to be signed in to the office Google account to see it) and Log out. On a phone these two buttons are hidden to save room.
-- **Tabs:** Home · Vans · Services · Washes · Fuel · Tolls · Reports, each with a small picture. On a computer the blue bar and the tabs stay at the top while you scroll.
-- **Two buttons beside the tabs:** **Log wash** and **+ Log service**, the two things you do most. On a van's own page they sit beside **Report incident** instead, already set to that van.
-- Dates on Home, Services, Washes and the van pages show the day of the week too (for example Tue 06-10-2026).
+- **Tabs:** Home · Vans · Services · Fuel · Tolls · Reports, each with a small picture. On a computer the blue bar and the tabs stay at the top while you scroll.
+- **Two buttons beside the tabs:** **+ Log incident** and **+ Log service**, the two things you do most, on every tab. On a van's own page the same two buttons sit at the top, already set to that van.
+- Dates on Home, Services and the van pages show the day of the week too (for example Tue 06-10-2026).
 - Every form opens as a pop-up over the page you're on. Close it with ✕, Cancel or the Esc key. Clicking outside it does nothing, so a stray click never loses what you've typed.
 
 ## Home
@@ -30,7 +30,7 @@ Start here each day.
 - **Amber warning line (only when something is wrong):** at the very top, for things that fail quietly. **Google Drive isn't connected** or **sign-in has expired** means photos and PDFs are waiting on the orders PC instead of going to Drive (it says how many, and when the last backup reached Drive); the fix is to double-click **drive_sign_in.bat** in the fleet-maintenance folder on the orders PC and sign in with the office Google account. **Backup problem** means the evening backup hasn't run well for more than 2 days (it gives the last good date), and **backups are being saved on this PC but not copied to Google Drive** means they never reach Drive. Nothing shows when all is well.
 - **Three numbers:** how many things need doing, how many jobs are **booked or at the mechanic** (the note underneath names them), and what's been spent this month (services + fuel card + tolls; the thin bar shows the share of each, darkest = services, lightest = tolls).
 - **Your vans:** one small box per van with its status and the km to its next service (green edge = OK, amber = due soon, red = needs attention, grey = off the road). Click a box to open that van.
-- **Needs doing (left):** only things that need action, in three groups, **Do first** (red), **Coming up** (amber) and **When there's time** (blue), most urgent first: services or tyres due or overdue (once one is booked it leaves this list, and only comes back if the booked date passes without the work being done), rego dates running out within 60 days, a driver's licence expired or expiring within 30 days, open incidents, invoices that are late (more than 6 weeks after the service), vans due a wash, and missing rego dates. Each line has a button for the next step.
+- **Needs doing (left):** only things that need action, in three groups, **Do first** (red), **Coming up** (amber) and **When there's time** (blue), most urgent first: services or tyres due or overdue (once one is booked it leaves this list, and only comes back if the booked date passes without the work being done), rego dates running out within 60 days, a driver's licence expired or expiring within 30 days, open incidents, invoices that are late (more than 6 weeks after the service), and missing rego dates. Each line has a button for the next step.
 - **Notes:** the third box on Home. Type a short note (for example "Van 4 at the tyre shop Monday") and press **Add**. Everyone using the login sees it, with the date it was added. Press **Edit** to change the wording (then **Save**) or **Done** to remove it.
 - **Not urgent:** a **Scheduled service due** line has a **Not urgent** button next to Open. Pick **1 week, 2 weeks or 1 month** and that van's service warning is hidden (from this list, the van's Due soon/Overdue badge and the red count) until that date, then it comes back by itself. The van's box on Your vans says "service warning off until dd-mm". To bring it back early, open the van and click **Show warning again**. **Tyre replacement due** lines have the same button, and it works separately (hiding the tyre warning does not hide the service one). Rego, fines and licences are not affected, and if you book the service the usual booked line shows.
 - **Booked & at the mechanic (right):** work not finished yet. Change its status right there.
@@ -69,10 +69,10 @@ Don't have the figures yet? Click **Just change the status**, and fill them in l
 - Under each van's km it says **as of** the date that km was last confirmed: a fill-up, a finished service, or the day you typed the km in yourself (van → **Details → Edit details → Odometer**, for example from the driver's photo of the dash). A km you type in is kept until a newer, higher reading arrives; a fuel statement with older fill-ups does not undo it. The van's **Details** also show **Km at last fill-up**: the km typed at the pump on the newest fill-up, its date, and how far the van has been driven since. If that is more than 5 weeks ago it turns amber and says "km is N days old", and Home lists the van under **Km old**, because its next service countdown may be wrong.
 - **Next service** shows the km it's due at, with how far away it is underneath. The small bar fills up as the van gets closer to its service: green, then amber under 2,000 km to go, then red once it is overdue.
 - Click a van to open its page:
-  - **History:** services, fuel, washes and incidents in one list. Use the buttons to show just one kind.
+  - **History:** services, fuel and incidents in one list. Use the buttons to show just one kind.
   - **Fuel:** that van's fill-ups and card charges.
   - **Documents:** attach rego papers, invoices and photos (PDF, photo, Word or Excel, up to 20 MB). Files attached to a service or incident show here too. They're kept in Google Drive in **Documents › van**, named like **DOC-VAN6-12102026 - invoice.pdf** (the original name is kept after the dash). Toll statement PDFs are named like **TOL-29082026-28092026.pdf**.
-  - **Details:** rego, VIN, fuel card, **toll tag** (filled in by the first toll statement that shows one tag for the van; you can type or change it under Edit details), intervals, tyres, rego expiry, washing, usual driver, and the **change history** (who changed what, and when). **Edit details** and **Delete van** are here.
+  - **Details:** rego, VIN, fuel card, **toll tag** (filled in by the first toll statement that shows one tag for the van; you can type or change it under Edit details), intervals, tyres, rego expiry, usual driver, and the **change history** (who changed what, and when). **Edit details** and **Delete van** are here.
 - At the top of the Vans list there is a **Drivers** button (next to + Add vehicle) and links:
   - **Rego dates:** type or pick each van's rego date once; it saves when you click out of the box (or press Enter). Home then warns 60 days before one expires. (Insurance isn't tracked.)
   - **Drivers:** the list of drivers with their usual van, licence, licence expiry, demerit points and, **Licence photos** (✓ Uploaded with the number of files, or None yet), then at the far right **Updated**, and a small **PDF ↓** (or **Word ↓**) button that downloads the licence (the last time that driver's details or licence photos were changed; the date joined is on the driver's own page), and under it **Who drives which van** (pick each van's usual driver). **Add driver** opens the form.
@@ -80,17 +80,9 @@ Don't have the figures yet? Click **Just change the status**, and fill them in l
     - **Edit details** is the form for everything: name, mobile, date of birth, date joined, licence number, class, state and expiry, **demerit points** and the date you checked them (you type the points in; nothing looks them up), and notes. Untick **Still driving for us** when someone leaves, to keep their record.
     - A licence shows **due soon 30 days before it expires** and **expired** after, on the list, on the driver's page and on Home.
   - **Tyres:** when each van last had new tyres and when the next set is due. Set how many km a set lasts; **Log new tyres** records a tyre change.
-  - **QR stickers:** print a sticker for each van. A driver scans it with their phone (on the office Wi-Fi) to **report a problem** or **log a wash**, with no login. Reports appear under Services → Incidents and on Home.
-- **Off the road:** for a van that is parked and not being driven (for example after an accident), open it → **Details → Edit details → On the road?** → *Off the road*. It gets an **Off the road** grey badge and no more km-old, service, tyre or wash warnings. Rego warnings stay. Switch it back to *On the road* when it drives again.
+  - **QR stickers:** print a sticker for each van. A driver scans it with their phone (on the office Wi-Fi) to **report a problem**, with no login. Reports appear under Services → Incidents and on Home.
+- **Off the road:** for a van that is parked and not being driven (for example after an accident), open it → **Details → Edit details → On the road?** → *Off the road*. It gets an **Off the road** grey badge and no more km-old, service or tyre warnings. Rego warnings stay. Switch it back to *On the road* when it drives again.
 - **+ Add vehicle** is at the top of the Vans list.
-
-## Washes
-
-Vans are washed in-house every 2 weeks.
-- **Due a wash:** press **Washed today** when one is done.
-- **Washed recently:** the last 2 weeks. ✕ removes a wash logged by mistake.
-- Vans that go home with their driver aren't on the wash list (change that in the van's Details → Edit).
-- **Log a past wash** records a wash on an earlier date.
 
 ## Fuel
 
@@ -153,7 +145,7 @@ Only the fleet vans are shown. Other vehicles on the toll account are left out, 
 
 ## Google Sheet
 
-The **Google Sheet** button opens a copy of all the data that updates by itself after every change. It's for viewing only: changes made in the sheet are overwritten. Its tabs are Vehicles, Service History (washes too), Incidents, Fuel Log, **Drivers** (name, mobile, date of birth, date joined, licence number, class, state and expiry, demerit points, usual van) and **Tolls** (one row per toll trip, with the day, time, road, amount, whether it was a fee, and **Weekend?** / **After 12 pm?** flags; it refreshes after each toll statement import).
+The **Google Sheet** button opens a copy of all the data that updates by itself after every change. It's for viewing only: changes made in the sheet are overwritten. Its tabs are Vehicles, Service History, Incidents, Fuel Log, **Drivers** (name, mobile, date of birth, date joined, licence number, class, state and expiry, demerit points, usual van) and **Tolls** (one row per toll trip, with the day, time, road, amount, whether it was a fee, and **Weekend?** / **After 12 pm?** flags; it refreshes after each toll statement import).
 
 ## If the app won't open
 

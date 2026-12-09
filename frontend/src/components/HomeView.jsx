@@ -7,7 +7,6 @@ import { useFines } from '../api/fines'
 import { useHealth } from '../api/health'
 import { fetchIncidents } from '../api/incidents'
 import { fetchVehicles } from '../api/vehicles'
-import { fetchWashes } from '../api/washes'
 import { useActions } from '../lib/actions'
 import { daysFromToday, fmtAgo, fmtDate, fmtDayDate, sydneyMonthName, todayIso } from '../lib/formatDate'
 import { kmAgeDays, kmColour, kmIsOld } from '../lib/fleet'
@@ -125,7 +124,6 @@ export function HomeView() {
   const { openForm, toast } = useActions()
   const dashboard = useQuery({ queryKey: ['dashboard'], queryFn: fetchDashboard })
   const alerts = useQuery({ queryKey: ['alerts'], queryFn: fetchAlerts })
-  const washes = useQuery({ queryKey: ['washes'], queryFn: fetchWashes })
   const incidents = useQuery({ queryKey: ['incidents', { open: true }], queryFn: () => fetchIncidents({ page_size: 200 }) })
   const vehicles = useQuery({ queryKey: ['vehicles', ''], queryFn: () => fetchVehicles('') })
   const drivers = useQuery({ queryKey: ['drivers'], queryFn: fetchDrivers })
@@ -143,8 +141,6 @@ export function HomeView() {
   const waiting = allJobs
     .filter((s) => s.status === 'Completed, awaiting invoice')
     .map((s) => ({ ...s, expected: addMonth(s.date), late: daysSince(s.date) > INVOICE_LATE_DAYS }))
-  const cycle = washes.data?.cycleDays ?? 14
-  const dueWashes = (washes.data?.vans ?? []).filter((w) => w.washNeeded && (w.daysSince === null || w.daysSince >= cycle))
 
   const today = todayIso()
   const allAlerts = alerts.data ?? []
@@ -288,15 +284,6 @@ export function HomeView() {
         action: <a href={old.length === 1 ? href('vans', old[0].id) : href('vans')} className="rounded-md border border-line bg-white px-3 py-1 text-xs font-semibold no-underline hover:bg-[#f5f5f5]">Open</a>,
       }]
     })()),
-    ...(dueWashes.length
-      ? [{
-          key: 'washes',
-          van: dueWashes.length === 1 ? dueWashes[0].vehicleLabel : `Vans ${dueWashes.map((w) => w.vehicleLabel.replace(/^Van\s*/i, '')).join(', ')}`,
-          text: `Due a wash (every ${cycle / 7} weeks)`,
-          pill: ['blue', 'Wash'],
-          action: <a href={href('washes')} className="rounded-md border border-line bg-white px-3 py-1 text-xs font-semibold no-underline hover:bg-[#f5f5f5]">Open</a>,
-        }]
-      : []),
   ]
 
   const monthName = sydneyMonthName()
@@ -370,7 +357,7 @@ export function HomeView() {
                       <li key={it.key} className={'flex flex-wrap items-center gap-x-3 gap-y-1.5 border-l-4 py-3 pr-4 pl-3 ' + edge}>
                         <div className="min-w-[220px] flex-1">
                           <div>
-                            <a href={it.link ? it.link : it.vanId ? href('vans', it.vanId) : it.key === 'dates' ? href('vans', 'dates') : it.key === 'km-old' ? href('vans') : href('washes')} className="text-[14px] font-semibold text-ink no-underline hover:text-primary">{it.van}</a>
+                            <a href={it.link ? it.link : it.vanId ? href('vans', it.vanId) : it.key === 'dates' ? href('vans', 'dates') : href('vans')} className="text-[14px] font-semibold text-ink no-underline hover:text-primary">{it.van}</a>
                             {it.vanId && sub[it.vanId] && <span className="text-xs text-off"> · {sub[it.vanId]}</span>}
                             {it.sub && <span className="text-xs text-off"> · {it.sub}</span>}
                           </div>
