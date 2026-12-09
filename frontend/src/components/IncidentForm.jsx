@@ -114,7 +114,7 @@ export function IncidentForm({ incident, onDone, onSaved, onError }) {
             <option value="">Not known / no driver</option>
             {(driversQuery.data ?? [])
               .filter((d) => d.active || d.id === form.driver)
-              .map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+              .map((d) => <option key={d.id} value={d.id}>{d.shortName}</option>)}
           </select>
         </Field>
         <Field label="Severity">

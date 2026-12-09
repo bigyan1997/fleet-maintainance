@@ -81,7 +81,7 @@ export function IncidentsView({ onEdit, onAdd }) {
           <label className="text-[11px] font-medium tracking-wide text-off uppercase">Driver</label>
           <select value={driver} onChange={(e) => setDriver(e.target.value)} className="h-[34px] rounded-md border border-line px-2.5 text-[13px]">
             <option value="">All drivers</option>
-            {(driversQuery.data ?? []).map((d) => <option key={d.id} value={d.id}>{d.name}{d.active ? '' : ' (left)'}</option>)}
+            {(driversQuery.data ?? []).map((d) => <option key={d.id} value={d.id}>{d.shortName}{d.active ? '' : ' (left)'}</option>)}
           </select>
         </div>
         <div className="flex min-w-[180px] flex-1 flex-col gap-1">

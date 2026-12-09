@@ -138,7 +138,7 @@ export function FinesView() {
             <label className={labelCls} title="Suggested from the van's usual driver; change it if someone else was driving">Who was driving
               <select value={form.driver ?? ''} onChange={(e) => setForm({ ...form, driver: e.target.value })} className={inputCls}>
                 <option value="">Not known yet</option>
-                {people.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+                {people.map((d) => <option key={d.id} value={d.id}>{d.shortName}</option>)}
               </select>
             </label>
             <label className={labelCls}>Notice / reference number
@@ -184,7 +184,7 @@ export function FinesView() {
                     <form className="flex items-center gap-1.5" onSubmit={(e) => { e.preventDefault(); if (naming.driver) step.mutate({ id: f.id, data: { driver: Number(naming.driver), named_on: todayIso() } }) }}>
                       <select autoFocus value={naming.driver} onChange={(e) => setNaming({ ...naming, driver: e.target.value })} className={inputCls + ' w-[170px]'}>
                         <option value="">Who was driving?</option>
-                        {people.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+                        {people.map((d) => <option key={d.id} value={d.id}>{d.shortName}</option>)}
                       </select>
                       <button type="submit" disabled={!naming.driver} className="h-[34px] rounded-md bg-primary px-3 text-[13px] font-semibold text-white hover:bg-primary-dark disabled:opacity-50">Driver named</button>
                       <button type="button" onClick={() => setNaming(null)} className="h-[34px] px-2 text-[13px] text-off hover:text-ink">✕</button>

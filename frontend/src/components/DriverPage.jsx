@@ -188,6 +188,7 @@ export function DriverPage({ id }) {
         <div className="min-w-0">
           <h1 className="flex flex-wrap items-center gap-2 text-[22px] leading-tight font-semibold text-ink">
             {d.name}
+            {d.known_as && d.known_as !== d.name && <span className="text-[15px] font-normal text-off">known as {d.known_as}</span>}
             {d.licenceStatus === 'expired' && <Pill tone="due">Licence expired</Pill>}
             {d.licenceStatus === 'due_soon' && <Pill tone="warn">Licence due soon</Pill>}
             {!d.active && <Pill tone="off">Left</Pill>}

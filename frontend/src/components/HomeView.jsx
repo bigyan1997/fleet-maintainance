@@ -191,7 +191,7 @@ export function HomeView() {
         const unit = n === 1 ? 'day' : 'days'
         return {
           key: `d-${dr.id}`,
-          van: dr.name,
+          van: dr.shortName,
           link: href('vans', 'drivers', dr.id),
           sub: `driver${dr.vans.length ? ` · usually ${dr.vans.map((v) => v.label).join(', ')}` : ''}`,
           text: dr.licenceStatus === 'expired' ? `Driver's licence expired ${n} ${unit} ago` : n === 0 ? "Driver's licence expires today" : `Driver's licence expires in ${n} ${unit}`,

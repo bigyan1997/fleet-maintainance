@@ -15,7 +15,7 @@ class VehicleSerializer(serializers.ModelSerializer):
     lastFillUp = serializers.SerializerMethodField()
     lastWashed = serializers.SerializerMethodField()
     openJob = serializers.SerializerMethodField()
-    driverName = serializers.CharField(source="driver.name", read_only=True, default="")
+    driverName = serializers.CharField(source="driver.short_name", read_only=True, default="")
     subtitle = serializers.CharField(read_only=True)
 
     class Meta:
@@ -116,7 +116,7 @@ class IncidentSerializer(serializers.ModelSerializer):
     new_update = serializers.CharField(write_only=True, required=False, allow_blank=True)
     fixedByLabel = serializers.SerializerMethodField()
     fileCount = serializers.SerializerMethodField()
-    driverName = serializers.CharField(source="driver.name", read_only=True, default="")
+    driverName = serializers.CharField(source="driver.short_name", read_only=True, default="")
 
     class Meta:
         model = Incident
@@ -202,11 +202,12 @@ class DriverSerializer(serializers.ModelSerializer):
     licenceDaysLeft = serializers.IntegerField(source="licence_days_left", read_only=True)
     licenceFileCount = serializers.SerializerMethodField()
     licenceDownload = serializers.SerializerMethodField()
+    shortName = serializers.CharField(source="short_name", read_only=True)
 
     class Meta:
         model = Driver
         fields = [
-            "id", "name", "phone", "notes", "active", "vans",
+            "id", "name", "known_as", "shortName", "phone", "notes", "active", "vans",
             "date_of_birth", "date_joined", "licence_number", "licence_class", "licence_state", "licence_expiry",
             "demerit_points", "points_checked", "licenceStatus", "licenceDaysLeft", "updated_at",
             "licenceFileCount", "licenceDownload",
@@ -341,7 +342,7 @@ class StockMoveSerializer(serializers.ModelSerializer):
 
 class FineSerializer(serializers.ModelSerializer):
     vehicleLabel = serializers.CharField(source="vehicle.__str__", read_only=True)
-    driverName = serializers.CharField(source="driver.name", read_only=True, default="")
+    driverName = serializers.CharField(source="driver.short_name", read_only=True, default="")
     status = serializers.CharField(read_only=True)
     deadline = serializers.DateField(read_only=True)
     daysLeft = serializers.SerializerMethodField()

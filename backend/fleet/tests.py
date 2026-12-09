@@ -1439,3 +1439,18 @@ class IncidentDriverTimeTests(TestCase):
         }, format="json")
         self.assertEqual(res.status_code, 201, res.data)
         self.assertEqual((res.data["time"], res.data["driver"], res.data["driverName"]), (None, None, ""))
+
+
+class DriverKnownAsTests(TestCase):
+    def test_known_as_is_the_name_shown_on_vans_and_incidents(self):
+        from .models import Driver
+
+        driver = Driver.objects.create(name="Bigyan Karki", known_as="Bigyan")
+        plain = Driver.objects.create(name="Sam Example")
+        self.assertEqual((driver.short_name, plain.short_name), ("Bigyan", "Sam Example"))
+        van = Vehicle.objects.create(make="Van 7", model="HiAce", rego="ZZ11ZZ", odometer=1000, driver=driver)
+        client = APIClient()
+        client.force_authenticate(get_user_model().objects.create_user("office", password="x"))
+        self.assertEqual(client.get(f"/api/vehicles/{van.pk}/").data["driverName"], "Bigyan")
+        row = [d for d in client.get("/api/drivers/").data if d["id"] == driver.pk][0]
+        self.assertEqual((row["name"], row["known_as"], row["shortName"]), ("Bigyan Karki", "Bigyan", "Bigyan"))

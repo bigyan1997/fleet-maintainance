@@ -96,6 +96,8 @@ class Driver(models.Model):
     # nothing can look these up.
     demerit_points = models.PositiveSmallIntegerField(null=True, blank=True)
     points_checked = models.DateField(null=True, blank=True)
+    # The short name shown around the app, e.g. "Bigyan" for "Bigyan Karki".
+    known_as = models.CharField(max_length=60, blank=True, default="")
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -105,6 +107,10 @@ class Driver(models.Model):
 
     def __str__(self):
         return self.name
+
+    @property
+    def short_name(self):
+        return self.known_as.strip() or self.name
 
     @property
     def licence_days_left(self):

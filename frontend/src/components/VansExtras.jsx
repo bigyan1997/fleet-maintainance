@@ -72,7 +72,8 @@ export function DriversView() {
                 {list.map((d) => (
                   <tr key={d.id} onClick={() => navigate('vans', 'drivers', d.id)} className="cursor-pointer border-b border-[#eef1f5] last:border-0 hover:bg-[#fafafa]">
                     <td className="px-4 py-2.5">
-                      <a href={href('vans', 'drivers', d.id)} className="font-semibold text-ink no-underline hover:text-primary">{d.name}</a>{' '}
+                      <a href={href('vans', 'drivers', d.id)} className="font-semibold text-ink no-underline hover:text-primary">{d.shortName}</a>{' '}
+                      {d.shortName !== d.name && <span className="text-xs text-off">{d.name}</span>}{' '}
                       {!d.active && <Pill tone="off">Left</Pill>}
                       <div className="text-xs text-off">{d.phone || 'no mobile'}</div>
                     </td>
@@ -132,7 +133,7 @@ export function DriversView() {
                 className={inputCls + ' w-[200px]'}
               >
                 <option value="">No regular driver</option>
-                {active.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+                {active.map((d) => <option key={d.id} value={d.id}>{d.shortName}</option>)}
                 {v.driver && !active.some((d) => d.id === v.driver) && <option value={v.driver}>{v.driverName}</option>}
               </select>
             </li>

@@ -95,7 +95,7 @@ export function VehicleForm({ vehicle, onDone, onSaved, onError }) {
           >
             <option value="">No regular driver</option>
             {(drivers.data ?? []).filter((d) => d.active || d.id === form.driver).map((d) => (
-              <option key={d.id} value={d.id}>{d.name}</option>
+              <option key={d.id} value={d.id}>{d.shortName}</option>
             ))}
           </select>
         </Field>

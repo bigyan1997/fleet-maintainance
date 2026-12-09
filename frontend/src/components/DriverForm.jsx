@@ -16,7 +16,7 @@ export const LICENCE_CLASSES = {
 const LICENCE_STATES = ['NSW', 'VIC', 'QLD', 'ACT', 'SA', 'WA', 'TAS', 'NT', 'Overseas']
 
 const selectClass = 'w-full rounded-md border border-line bg-white px-2.5 py-2 text-sm focus:outline-none focus:border-primary'
-const TEXT = ['name', 'phone', 'licence_number', 'licence_class', 'licence_state', 'notes']
+const TEXT = ['name', 'known_as', 'phone', 'licence_number', 'licence_class', 'licence_state', 'notes']
 const DATES = ['date_of_birth', 'date_joined', 'licence_expiry', 'points_checked']
 
 function fromDriver(d) {
@@ -43,7 +43,7 @@ export function DriverForm({ driver, onDone, onSaved, onError }) {
 
   const mutation = useMutation({
     mutationFn: () => {
-      const payload = { ...form, name: form.name.trim(), demerit_points: form.demerit_points === '' ? null : Number(form.demerit_points) }
+      const payload = { ...form, name: form.name.trim(), known_as: form.known_as.trim(), demerit_points: form.demerit_points === '' ? null : Number(form.demerit_points) }
       for (const key of DATES) payload[key] = form[key] || null
       return isEdit ? updateDriver(driver.id, payload) : createDriver(payload)
     },
@@ -66,6 +66,11 @@ export function DriverForm({ driver, onDone, onSaved, onError }) {
         <Field label="Name">
           <TextInput value={form.name} onChange={set('name')} placeholder="Full name" autoFocus={!isEdit} />
         </Field>
+        <Field label="Known as (short name shown around the app)">
+          <TextInput value={form.known_as} onChange={set('known_as')} placeholder={`e.g. ${form.name.trim().split(/\s+/)[0] || 'Bigyan'}`} />
+        </Field>
+      </FormRow>
+      <FormRow>
         <Field label="Mobile">
           <TextInput value={form.phone} onChange={set('phone')} placeholder="e.g. 0400 000 000" />
         </Field>
