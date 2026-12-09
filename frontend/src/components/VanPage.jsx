@@ -178,7 +178,7 @@ export function VanPage({ id }) {
         description={[v.subtitle || v.rego || 'No rego', v.fuel_type, v.driverName && `driver ${v.driverName}`].filter(Boolean).join(' · ')}
         actions={
           <>
-            <Button icon="incident" onClick={() => openForm('incident', preset)}>Log incident</Button>
+            <Button icon="incident" className="!border-[#dc2626] !bg-[#dc2626] !text-white hover:!bg-[#b91c1c]" onClick={() => openForm('incident', preset)}>Log incident</Button>
             <Button variant="primary" icon="plus" onClick={() => openForm('service', preset)}>Log service</Button>
           </>
         }
