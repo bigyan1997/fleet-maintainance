@@ -5,7 +5,7 @@
 - [Testing on live data](live-data-testing.md) — real DB is on the orders PC; this dev PC has a separate older copy (verified 2026-10-06); ASCII output; heredoc backslash quirk
 - [Open items](open-items.md) — data facts, what's waiting on the user, decided/removed features, Home rules (as of 2026-10-01)
 - [Fuel statement import](fuel-invoice-import.md) — Metro/WEX MPDATA TXT import in real use; charges included; quirks
-- [UI style preference](ui-style-preference.md) — classic blue bar + the seven tabs, simple; two redesigns rejected (SaaS 09-30, four-tab 10-08); picture first for big changes; no "Claude" in the app
+- [UI style preference](ui-style-preference.md) — classic blue bar + the six tabs (Washes removed 2026-12-10), simple; two redesigns rejected (SaaS 09-30, four-tab 10-08); picture first for big changes; no "Claude" in the app
 - [Don't wait for deploy](no-wait-for-deploy.md) — after a push, reply straight away; don't poll the orders PC
 - [Toll statement import](toll-statement-import.md) — Tolls tab, E-Toll PDF, fleet vans only (owner's cars left out), quirks
 - [This is the orders PC](this-is-the-orders-pc.md) — only for the orders PC: live folder, hand deploy after a push from there, never build into dist, backups, sign-in gap

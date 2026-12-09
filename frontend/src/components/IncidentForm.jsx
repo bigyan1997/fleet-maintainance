@@ -209,10 +209,12 @@ export function IncidentForm({ incident, onDone, onSaved, onError }) {
           <select
             value={form.fixed_by_service}
             onChange={(e) => set('fixed_by_service')(e.target.value ? Number(e.target.value) : '')}
-            disabled={!form.vehicle}
-            className="w-full rounded-md border border-line bg-white px-2.5 py-2 text-sm"
+            disabled={!form.vehicle || (jobsQuery.isSuccess && jobs.length === 0)}
+            className="w-full rounded-md border border-line bg-white px-2.5 py-2 text-sm disabled:cursor-not-allowed disabled:bg-[#f5f5f5] disabled:text-off"
           >
-            <option value="">No: the cost here is the cost</option>
+            <option value="">
+              {!form.vehicle ? 'Pick the van first' : jobsQuery.isSuccess && jobs.length === 0 ? 'No service jobs for this van yet' : 'No: the cost here is the cost'}
+            </option>
             {jobs.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.service_type} · {fmtDate(s.date)} · {s.cost ? `$${s.cost}` : 'no price yet'}
@@ -221,6 +223,11 @@ export function IncidentForm({ incident, onDone, onSaved, onError }) {
           </select>
         </Field>
       </FormRow>
+      {form.vehicle && jobsQuery.isSuccess && jobs.length === 0 && (
+        <p className="-mt-2 mb-3 text-xs text-off">
+          If the repair was done as a service job, log it with <b>+ Log service</b> first, then come back and pick it here.
+        </p>
+      )}
       {linked && (
         <p className="-mt-2 mb-3 text-xs text-off">
           The price of that service job is the one that counts in the spending figures. This incident's own cost is left out, so the same repair is never added twice.
