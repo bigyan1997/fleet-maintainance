@@ -7,7 +7,7 @@ import { fetchDrivers } from '../api/extra'
 import { fmtDate } from '../lib/formatDate'
 import { createIncident, updateIncident } from '../api/incidents'
 import { ISSUE_PHOTO, IssuePhotos, uploadPending } from './IssuePhotos'
-import { Field, FormRow, NumberInput, SelectInput, DateInput, TextInput } from './FormFields'
+import { Field, FormRow, NumberInput, SelectInput, DateInput, TextInput, SectionLabel } from './FormFields'
 import { IncidentLog } from './IncidentLog'
 import { Documents } from './Documents'
 
@@ -58,6 +58,9 @@ export function IncidentForm({ incident, onDone, onSaved, onError }) {
   const linked = Boolean(form.fixed_by_service)
   // Damage photos picked on a new incident, uploaded once it's saved.
   const [pendingPhotos, setPendingPhotos] = useState([])
+  // The other party's boxes show for an accident, when already filled in, or when asked for.
+  const [otherAsked, setOtherAsked] = useState(false)
+  const otherOpen = otherAsked || form.incident_type === 'Accident' || Boolean(form.other_party_name || form.other_party_rego || form.other_party_phone)
 
   const mutation = useMutation({
     mutationFn: async () => {
@@ -90,6 +93,7 @@ export function IncidentForm({ incident, onDone, onSaved, onError }) {
   return (
     <div className="p-6">
       <h2 className="mb-4 text-[15px] font-semibold text-ink">{isEdit ? 'Edit incident' : 'Log an incident'}</h2>
+      <SectionLabel>What happened</SectionLabel>
       <FormRow>
         <Field label="Vehicle">
           <select value={form.vehicle} onChange={(e) => setVehicle(e.target.value ? Number(e.target.value) : '')} className="w-full rounded-md border border-line bg-white px-2.5 py-2 text-sm">
@@ -110,6 +114,34 @@ export function IncidentForm({ incident, onDone, onSaved, onError }) {
         </Field>
       </FormRow>
       <FormRow>
+        <Field label="Location">
+          <TextInput value={form.location} onChange={set('location')} placeholder="e.g. Highway 1, near Depot" />
+        </Field>
+        <Field label="Severity">
+          <SelectInput value={form.severity} onChange={set('severity')} options={SEVERITIES} />
+        </Field>
+      </FormRow>
+      <div className="mb-3">
+        <Field label="Description">
+          <textarea
+            value={form.description}
+            onChange={(e) => set('description')(e.target.value)}
+            rows={5}
+            placeholder="What happened, in the driver's words"
+            className="w-full rounded-md border border-line bg-white px-2.5 py-2 text-sm"
+          />
+        </Field>
+        <IssuePhotos
+          incident={isEdit ? incident.id : null}
+          vehicle={form.vehicle}
+          label="Photos of the damage"
+          pending={pendingPhotos}
+          onPendingChange={setPendingPhotos}
+        />
+      </div>
+
+      <SectionLabel>Driver</SectionLabel>
+      <FormRow>
         <Field label="Driver (who was driving)">
           <select value={form.driver} onChange={(e) => set('driver')(e.target.value ? Number(e.target.value) : '')} className="w-full rounded-md border border-line bg-white px-2.5 py-2 text-sm">
             <option value="">Not known / no driver</option>
@@ -118,19 +150,6 @@ export function IncidentForm({ incident, onDone, onSaved, onError }) {
               .map((d) => <option key={d.id} value={d.id}>{d.shortName}</option>)}
           </select>
         </Field>
-        <Field label="Severity">
-          <SelectInput value={form.severity} onChange={set('severity')} options={SEVERITIES} />
-        </Field>
-      </FormRow>
-      <FormRow>
-        <Field label="Location">
-          <TextInput value={form.location} onChange={set('location')} placeholder="e.g. Highway 1, near Depot" />
-        </Field>
-        <Field label="Status">
-          <SelectInput value={form.status} onChange={setStatus} options={STATUSES} />
-        </Field>
-      </FormRow>
-      <FormRow>
         <Field label="Was our driver at fault?">
           <select value={form.at_fault} onChange={(e) => set('at_fault')(e.target.value)} className="w-full rounded-md border border-line bg-white px-2.5 py-2 text-sm">
             <option value="">Not answered</option>
@@ -139,6 +158,8 @@ export function IncidentForm({ incident, onDone, onSaved, onError }) {
             <option>Not sure</option>
           </select>
         </Field>
+      </FormRow>
+      <FormRow>
         <Field label="Weather">
           <select value={form.weather} onChange={(e) => set('weather')(e.target.value)} className="w-full rounded-md border border-line bg-white px-2.5 py-2 text-sm">
             <option value="">Not entered</option>
@@ -146,20 +167,35 @@ export function IncidentForm({ incident, onDone, onSaved, onError }) {
           </select>
         </Field>
       </FormRow>
+
+      <SectionLabel>Other party</SectionLabel>
+      {otherOpen ? (
+        <>
+          <FormRow>
+            <Field label="Name">
+              <TextInput value={form.other_party_name} onChange={set('other_party_name')} placeholder="e.g. John Smith" />
+            </Field>
+            <Field label="Rego">
+              <TextInput value={form.other_party_rego} onChange={set('other_party_rego')} placeholder="e.g. ABC12D" />
+            </Field>
+          </FormRow>
+          <FormRow>
+            <Field label="Phone">
+              <TextInput value={form.other_party_phone} onChange={set('other_party_phone')} placeholder="e.g. 0412 345 678" />
+            </Field>
+          </FormRow>
+        </>
+      ) : (
+        <button type="button" onClick={() => setOtherAsked(true)} className="mb-3 rounded-md border border-dashed border-line bg-white px-3 py-1.5 text-xs font-semibold text-primary hover:bg-[#f5f8fc]">
+          + Another car or person was involved
+        </button>
+      )}
+
+      <SectionLabel>Status &amp; cost</SectionLabel>
       <FormRow>
-        <Field label="Other party's name (if another car or person was involved)">
-          <TextInput value={form.other_party_name} onChange={set('other_party_name')} placeholder="e.g. John Smith" />
+        <Field label="Status">
+          <SelectInput value={form.status} onChange={setStatus} options={STATUSES} />
         </Field>
-        <Field label="Other party's rego">
-          <TextInput value={form.other_party_rego} onChange={set('other_party_rego')} placeholder="e.g. ABC12D" />
-        </Field>
-      </FormRow>
-      <FormRow>
-        <Field label="Other party's phone">
-          <TextInput value={form.other_party_phone} onChange={set('other_party_phone')} placeholder="e.g. 0412 345 678" />
-        </Field>
-      </FormRow>
-      <FormRow>
         <Field label="Cost ($)">
           {linked ? (
             <div className="rounded-md border border-line bg-[#f5f5f5] px-2.5 py-2 text-sm text-off">Counted on the service job →</div>
@@ -167,6 +203,8 @@ export function IncidentForm({ incident, onDone, onSaved, onError }) {
             <NumberInput value={form.cost} onChange={set('cost')} placeholder="e.g. 850" />
           )}
         </Field>
+      </FormRow>
+      <FormRow>
         <Field label="Fixed by a service job? (so the price isn't counted twice)">
           <select
             value={form.fixed_by_service}
@@ -188,19 +226,7 @@ export function IncidentForm({ incident, onDone, onSaved, onError }) {
           The price of that service job is the one that counts in the spending figures. This incident's own cost is left out, so the same repair is never added twice.
         </p>
       )}
-      <div className="mb-3">
-        <Field label="Description">
-          <TextInput value={form.description} onChange={set('description')} placeholder="What happened" />
-        </Field>
-        <IssuePhotos
-          incident={isEdit ? incident.id : null}
-          vehicle={form.vehicle}
-          label="Photos of the damage"
-          pending={pendingPhotos}
-          onPendingChange={setPendingPhotos}
-        />
-      </div>
-      <div className="mb-4 border-t border-line pt-4">
+      <div className="mb-4 pt-1">
         <div className="mb-2 text-[13px] font-semibold text-ink">Updates</div>
         {isEdit && (
           <div className="mb-3">
