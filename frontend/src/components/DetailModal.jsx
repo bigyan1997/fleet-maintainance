@@ -22,13 +22,22 @@ export function DetailModal({ title, subtitle, vehicleId, rows, extra, onClose, 
           )}
         </div>
         <div className="mb-4 text-[13px] text-[#333]">
-          {rows.map(([label, value], i) => (
-            <div key={i} className="flex items-start justify-between gap-3 border-b border-[#f0f0f0] py-1.5 last:border-0">
-              <span className="text-off">{label}</span>
-              {/* Long text (e.g. a driver's written report) reads left to right, not right-aligned. */}
-              <span className={(typeof value === 'string' && value.length > 80 ? 'text-left font-normal' : 'text-right font-medium') + ' whitespace-pre-wrap'}>{value ?? '—'}</span>
-            </div>
-          ))}
+          {rows.map(([label, value], i) => {
+            // Written text (a description, what was done, any long note) reads
+            // left to right on its own line under its label, not pushed right.
+            const prose = ['Description', 'Resolution', 'Notes', 'Issues'].includes(label) || (typeof value === 'string' && value.length > 80)
+            return prose ? (
+              <div key={i} className="border-b border-[#f0f0f0] py-1.5 last:border-0">
+                <div className="text-off">{label}</div>
+                <div className="mt-0.5 text-left whitespace-pre-wrap text-ink">{value ?? '—'}</div>
+              </div>
+            ) : (
+              <div key={i} className="flex items-start justify-between gap-3 border-b border-[#f0f0f0] py-1.5 last:border-0">
+                <span className="text-off">{label}</span>
+                <span className="text-right font-medium whitespace-pre-wrap">{value ?? '—'}</span>
+              </div>
+            )
+          })}
         </div>
         {extra}
         <div className="flex justify-end gap-2">
