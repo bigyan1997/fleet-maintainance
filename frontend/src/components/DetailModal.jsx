@@ -29,7 +29,7 @@ export function DetailModal({ title, subtitle, vehicleId, rows, extra, onClose, 
             return prose ? (
               <div key={i} className="border-b border-[#f0f0f0] py-1.5 last:border-0">
                 <div className="text-off">{label}</div>
-                <div className="mt-0.5 text-left whitespace-pre-wrap text-ink">{value ?? '—'}</div>
+                <div className={`mt-0.5 text-left whitespace-pre-wrap text-ink${label === 'Description' ? ' font-semibold' : ''}`}>{value ?? '—'}</div>
               </div>
             ) : (
               <div key={i} className="flex items-start justify-between gap-3 border-b border-[#f0f0f0] py-1.5 last:border-0">
